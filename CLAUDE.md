@@ -59,9 +59,9 @@ Important documents will be maintained under:
 - docs/database/
 - docs/development-log/
 
-SRS Version 1.2 (docs/SRS/CareerVault_SRS_v1.2.md) is the current requirements baseline. It holds the full requirements, acceptance criteria and open decisions. This file only summarizes it; if the two disagree, follow the SRS and report the difference.
+SRS Version 1.3 (docs/SRS/CareerVault_SRS_v1.3.md) is the current requirements baseline. It holds the full requirements, acceptance criteria and open decisions. This file only summarizes it; if the two disagree, follow the SRS and report the difference.
 
-SRS Version 1.1 (docs/SRS/CareerVault_SRS_v1.1.md) is the previous baseline and SRS Version 1.0 (docs/SRS/CareerVault_Finalized_SRS_v1.0.pdf) is archived. Do not modify either.
+SRS Version 1.2 (docs/SRS/CareerVault_SRS_v1.2.md) is the previous baseline. Versions 1.1 (docs/SRS/CareerVault_SRS_v1.1.md) and 1.0 (docs/SRS/CareerVault_Finalized_SRS_v1.0.pdf) are archived. Do not modify any of them.
 
 If implementation requires changing an established requirement, explain the reason and request approval before changing the scope. Record approved changes in the SRS.
 
@@ -164,6 +164,8 @@ Extracted information must remain distinguishable from user-verified information
 
 Information extracted from certificates or uploaded resumes must be reviewed and confirmed by the user before being added to their Career Profile. Nothing may enter the verified Career Profile automatically.
 
+Extracted details may update a certificate's own details only for the fields the user confirms. Never silently overwrite manually entered information.
+
 If AI processing fails, never mark incomplete or unverified output as verified.
 
 AI-generated suggestions must be identifiable as suggestions.
@@ -175,11 +177,11 @@ Users must be able to review generated resume content before exporting it.
 The Certificate Vault is the certificate part of the Career Vault. It is primarily a document storage and retrieval system.
 
 All of the following are required for the MVP. Users must be able to:
-- Upload certificates and enter their metadata manually.
-- Categorize certificates.
-- Organize them by academic year and semester (both fields are optional).
-- Create and delete custom collections.
-- Search and filter certificates.
+- Upload certificates and enter their metadata manually. Title and category are mandatory; issuer and issue date are optional.
+- Categorize certificates from this predefined list: Course, Workshop, Internship, Competition, Achievement, Conference, Volunteering and Other.
+- Organize them by academic year and semester (predefined options, with Semester 1 to Semester 8; each field is optional independently of the other).
+- Create, rename and delete custom collections.
+- Search certificates and filter them by category, academic year, semester and collection.
 - View and delete certificates.
 - Download individual certificates.
 - Download multiple selected certificates as a ZIP.
@@ -188,6 +190,14 @@ Collection rules:
 
 - A certificate can belong to multiple collections (many-to-many relationship).
 - Deleting a collection must never delete its certificates or affect their other collections.
+- Collection names are unique per user, not globally. Compare them without regard to capital letters, leading or trailing spaces, or repeated spaces.
+
+Upload, deletion and ZIP rules:
+
+- Detect exact duplicate files with SHA-256, only among the same user's certificates. Warn the user and let them continue or cancel; never reject automatically.
+- Ask for confirmation before deleting a certificate or collection.
+- Deleting a certificate must not delete details already confirmed in the Career Profile. Explain this before deletion.
+- Never deliver an incomplete ZIP. Give files that share a name unique names inside the ZIP without changing the originals.
 
 These features must work without AI extraction.
 
@@ -243,8 +253,9 @@ The project is currently in the system design and development-environment setup 
 
 Completed:
 - Initial SRS Version 1.0 (archived).
-- Requirements reconciliation and SRS Version 1.1 (previous baseline).
-- Authentication requirements and SRS Version 1.2.
+- Requirements reconciliation and SRS Version 1.1 (archived).
+- Authentication requirements and SRS Version 1.2 (previous baseline).
+- Certificate Vault requirements and SRS Version 1.3.
 - Product scope and target audience definition.
 - Initial Career Vault requirements.
 - Initial Resume Studio requirements.
