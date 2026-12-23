@@ -59,9 +59,9 @@ Important documents will be maintained under:
 - docs/database/
 - docs/development-log/
 
-SRS Version 1.3 (docs/SRS/CareerVault_SRS_v1.3.md) is the current requirements baseline. It holds the full requirements, acceptance criteria and open decisions. This file only summarizes it; if the two disagree, follow the SRS and report the difference.
+SRS Version 1.4 (docs/SRS/CareerVault_SRS_v1.4.md) is the current requirements baseline. It holds the full requirements, acceptance criteria and open decisions. This file only summarizes it; if the two disagree, follow the SRS and report the difference.
 
-SRS Version 1.2 (docs/SRS/CareerVault_SRS_v1.2.md) is the previous baseline. Versions 1.1 (docs/SRS/CareerVault_SRS_v1.1.md) and 1.0 (docs/SRS/CareerVault_Finalized_SRS_v1.0.pdf) are archived. Do not modify any of them.
+SRS Version 1.3 (docs/SRS/CareerVault_SRS_v1.3.md) is the previous baseline. Versions 1.2 (docs/SRS/CareerVault_SRS_v1.2.md), 1.1 (docs/SRS/CareerVault_SRS_v1.1.md) and 1.0 (docs/SRS/CareerVault_Finalized_SRS_v1.0.pdf) are archived. Do not modify any of them.
 
 If implementation requires changing an established requirement, explain the reason and request approval before changing the scope. Record approved changes in the SRS.
 
@@ -162,7 +162,7 @@ AI extraction from certificates is optional and must occur only when the user ex
 
 Extracted information must remain distinguishable from user-verified information.
 
-Information extracted from certificates or uploaded resumes must be reviewed and confirmed by the user before being added to their Career Profile. Nothing may enter the verified Career Profile automatically.
+Information extracted from certificates or uploaded resumes must be reviewed and confirmed by the user before being added to their Career Profile. Nothing may enter the verified Career Profile automatically. Section 15 has the detailed rules.
 
 Extracted details may update a certificate's own details only for the fields the user confirms. Never silently overwrite manually entered information.
 
@@ -225,6 +225,8 @@ Template selection is included in the MVP if time permits.
 
 Users must be able to select relevant career information before generating a resume.
 
+Extracting text from an uploaded resume is required for the MVP, because review and tailoring need it. Do not confuse it with saving the extracted details to the Career Profile, which is optional.
+
 Saving information extracted from an uploaded resume to the Career Profile is included in the MVP if time permits. If it is built, present the extracted details for review and save only those the user selects and confirms. Saving is optional for users and is not required for tailoring.
 
 Never overwrite the original uploaded resume when creating a tailored version.
@@ -254,8 +256,9 @@ The project is currently in the system design and development-environment setup 
 Completed:
 - Initial SRS Version 1.0 (archived).
 - Requirements reconciliation and SRS Version 1.1 (archived).
-- Authentication requirements and SRS Version 1.2 (previous baseline).
-- Certificate Vault requirements and SRS Version 1.3.
+- Authentication requirements and SRS Version 1.2 (archived).
+- Certificate Vault requirements and SRS Version 1.3 (previous baseline).
+- Career Profile requirements and SRS Version 1.4.
 - Product scope and target audience definition.
 - Initial Career Vault requirements.
 - Initial Resume Studio requirements.
@@ -295,7 +298,7 @@ Must – required for the MVP:
 
 - Registration and login with email/password or Google, email verification, password reset, logout and private accounts. Follow the authentication rules in SRS Section 3.3 (FR-33 to FR-46).
 - Dashboard page after login, with a prompt to complete the Career Profile. Never force profile completion.
-- Profile and career records.
+- Profile and career records, following the rules in Section 15.
 - Certificate Vault features listed in Section 9, except AI extraction.
 - Job description input and analysis, including matches and gaps against the user's saved career information.
 - Resume import, tailoring, new resume generation, AI regeneration, manual editing and saved versions.
@@ -324,3 +327,29 @@ Out of scope for the MVP:
 - AI-generated claims not supported by user-provided information.
 
 The MVP is ready for release only when the acceptance criteria in SRS Section 9 pass.
+
+## 15. Career Profile Rules
+
+This summarizes SRS Section 3.4 and FR-55 to FR-65. The SRS lists the fields and matching rules for each record type.
+
+Structure:
+
+- The profile holds one set of personal and contact details. Education, skills, projects, experience and achievements are separate career records, and a user may have several of each.
+- An internship is a subtype of experience, not a separate record type.
+- The contact email is separate from the login email. Fill it in from the login email at first; changing it must never affect login.
+- A profile is complete when it has a full name, a contact email, at least one education record and at least one skill.
+
+Saving, editing and deleting:
+
+- Apply the same validation to typed and imported information. An end date cannot be before its start date; ongoing records may have no end date.
+- Never save the same skill twice. For other similar records, show both and let the user keep the existing one, replace it or keep both. Never overwrite silently. Two achievements with the same title are similar even if one or both have no issuer.
+- Ask for confirmation before deleting a career record.
+
+Importing from certificates and resumes:
+
+- Treat manually entered information as user-confirmed. Treat extracted information as unverified until the user confirms it.
+- Leave every detail unselected by default when the user reviews an import.
+- The user chooses the record type for certificate details. A type may be suggested from the certificate category, but the user must be able to change it. Never map categories to types automatically.
+- Store each record's source type (manual, certificate or resume). If the source file is deleted, keep the record and its source type, and remove the reference to the file. Editing a record keeps its source type; replacing it uses the source type of the new information.
+- After confirmation, the profile and its source are independent. Changing one must not change the other.
+- Keep unconfirmed resume details with the uploaded resume, marked unverified, until the user confirms them or deletes the resume.
