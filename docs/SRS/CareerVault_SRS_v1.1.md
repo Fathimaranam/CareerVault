@@ -1,0 +1,468 @@
+# CareerVault – Software Requirements Specification
+
+**Version 1.1 | Current requirements baseline for MVP planning**
+
+| Document field | Details |
+|---|---|
+| Document title | CareerVault – Software Requirements Specification |
+| Version | 1.1 |
+| Status | Current baseline for initial development |
+| Supersedes | Version 1.0, archived unchanged as [CareerVault_Finalized_SRS_v1.0.pdf](CareerVault_Finalized_SRS_v1.0.pdf) |
+| Product type | AI-assisted career management and resume platform |
+| Primary audience | College students, recent graduates and entry-level job seekers |
+| Platform | Responsive web application |
+
+## Purpose of this document
+
+This SRS defines the intended scope, users, functional behaviour, quality requirements, constraints and acceptance criteria for CareerVault. It is the baseline reference for design, implementation, testing and future changes.
+
+## Product direction
+
+Build a useful product for individual students and job seekers first, while keeping the design extensible for possible future use by colleges and placement cells.
+
+## Document contents
+
+| Section | Title |
+|---|---|
+| 1 | Introduction and Problem Definition |
+| 2 | Overall Description |
+| 3 | Specific Functional Requirements |
+| 4 | External Interface Requirements |
+| 5 | Non-Functional Requirements |
+| 6 | Data Requirements and High-Level Model |
+| 7 | Constraints, Assumptions and Dependencies |
+| 8 | MVP Scope and Future Enhancements |
+| 9 | Acceptance Criteria |
+| 10 | Glossary |
+| Appendix A | Revision History |
+| Appendix B | Open Decisions |
+
+Note: This document is a product requirements baseline. Detailed UI designs, database schema, API contracts and deployment architecture will be documented separately during the design phase.
+
+---
+
+## 1. Introduction and Problem Definition
+
+### 1.1 Project Overview
+
+CareerVault is an AI-assisted career management and resume optimization platform. It helps students and early-career job seekers organize professional information, store certificates and achievements, and prepare resumes for specific opportunities. Users can tailor an existing resume or create a new one from information saved in their Career Vault.
+
+### 1.2 Problem Statement
+
+Students and early-career job seekers often need to adapt their resumes for different internships and jobs. Their certificates and career details may be scattered across folders, devices and online services. Finding relevant evidence, identifying job requirements, updating resume content and maintaining multiple versions can be repetitive and time-consuming.
+
+- Maintaining different resume versions for different roles.
+- Identifying relevant skills, projects and experiences from a job description.
+- Finding and organizing certificates stored in different locations.
+- Extracting certificate details and manually entering them into a resume.
+- Keeping resume content consistent, readable and suitable for ATS parsing.
+- Updating professional information across future resume versions.
+
+CareerVault addresses these problems through centralized career information management and AI-assisted resume analysis, tailoring and generation.
+
+### 1.3 Project Objectives
+
+- Provide a central repository for certificates and professional achievements.
+- Extract information from uploaded certificates when the user requests it, and let users verify or correct it.
+- Maintain a structured career profile covering education, skills, projects and experience.
+- Allow users to upload an existing resume and tailor its content to a job description.
+- Let users save details they select and confirm from an uploaded resume to their Career Profile.
+- Allow users with no existing resume to generate one from their saved career information.
+- Analyze job descriptions and identify relevant skills and qualifications.
+- Support AI-assisted content regeneration and manual review/editing.
+- Export resumes in PDF and LaTeX source-code formats in the MVP, with DOCX export planned for a later release.
+- Maintain multiple resume versions and track job or internship applications.
+
+### 1.4 Target Users
+
+| User group | Description |
+|---|---|
+| Primary: students | College students preparing for internships, placements and other opportunities. |
+| Primary: graduates | Recent graduates and entry-level job seekers managing applications. |
+| Future: administrators | Platform-level administration and support, if required. |
+| Future: institutions | Colleges and placement cells supporting student career activities. |
+
+---
+
+## 2. Overall Description
+
+### 2.1 Product Perspective
+
+CareerVault will be a responsive, cloud-based, multi-user web application. Each user will have a private account and independent career workspace. The product will contain the following major modules:
+
+| Module | Main responsibility |
+|---|---|
+| Authentication and profile | Account registration, login, account settings and personal profile. |
+| Career Vault | Store certificates, skills, education, projects, experience and achievements. Organize and download stored certificates. |
+| Job Description Analyzer | Extract role requirements and compare them with saved career information. |
+| Resume Studio | Import an existing resume, create a new resume, tailor content and manage versions. |
+| Resume export | Produce PDF and LaTeX source code from structured resume content. DOCX is planned for a later release. |
+| Application Tracker | Record applications, target roles, dates, status and the resume version used. |
+| Dashboard | Show a summary of career information, recent activity and application progress. |
+
+### 2.2 User Classes
+
+| User class | Capabilities |
+|---|---|
+| Registered student/job seeker | Manage own profile, certificates, career records, resumes and applications. |
+| Platform administrator (future) | Manage platform operations, support and reported content, subject to defined permissions. |
+| Institutional user (future) | Potentially manage placement-related activities for an institution. |
+
+### 2.3 Operating Environment
+
+- Modern web browsers such as Chrome, Edge and Firefox.
+- Desktop, tablet and mobile screen sizes through a responsive interface.
+- Cloud-hosted application services, database and file storage.
+- Internet access is required for core hosted features and external AI services.
+
+### 2.4 Product Constraints
+
+- AI-extracted and AI-generated information must be reviewable by the user.
+- AI extraction from a certificate must run only when the user explicitly requests it.
+- Information extracted from a certificate or resume must never enter the verified Career Profile without user confirmation.
+- The system must not invent qualifications, skills, dates, employers or achievements.
+- Private uploaded files and career records must be isolated between user accounts.
+- Resume output must remain readable and must not rely on graphics or formatting that prevent text extraction.
+- ATS compatibility can be improved, but a particular ATS score, interview or job selection cannot be guaranteed.
+- LaTeX source must be generated from controlled templates and validated where practical.
+
+### 2.5 High-Level User Workflows
+
+| Workflow | Steps |
+|---|---|
+| New user | Register → create profile → open dashboard → add career information. |
+| Certificate upload | Upload file → enter category and metadata (academic year and semester optional) → save record and original file. No AI extraction runs. |
+| Certificate extraction (optional) | Open a saved certificate → request AI extraction → review/correct → confirm → add confirmed details to the career profile. |
+| Organize with collections | Create a collection → add certificates, each of which may also be in other collections → remove certificates or delete the collection at any time without deleting the certificates. |
+| Certificate retrieval | Search, filter or open a collection → view → download one file, or select several and download a ZIP. |
+| Tailor existing resume | Upload resume → review extracted content → add job description → analyze → edit/regenerate → export. |
+| Save resume details to profile (optional) | Upload resume → review and correct extracted details → select details to keep → confirm → save only those details to the Career Profile. |
+| Create new resume | Select saved career information → add job description or target role → generate → edit → export. |
+| Track an application | Create application record → attach resume version → update status and notes. |
+
+---
+
+## 3. Specific Functional Requirements
+
+Each requirement has a priority label that shows its release:
+
+| Priority | Meaning | Release |
+|---|---|---|
+| **Must** | Required for the MVP | MVP |
+| **Should** | Desirable if time permits | MVP, if time permits |
+| **Later** | Planned for a future release | After the MVP |
+
+FR-01 to FR-27 keep their Version 1.0 numbers. FR-28 to FR-32 are new in Version 1.1.
+
+| ID | Feature | Requirement | Priority |
+|---|---|---|---|
+| FR-01 | Registration | The system shall allow a user to create an account using supported registration credentials. | Must |
+| FR-02 | Login and logout | The system shall allow registered users to sign in and securely end their sessions. | Must |
+| FR-03 | Account isolation | The system shall ensure that a user can access only their own private career records and files. | Must |
+| FR-04 | Profile management | The system shall allow users to create, view and update personal, contact and academic profile details. | Must |
+| FR-05 | Career records | The system shall allow users to add, view, edit and delete education, skills, projects, experience and achievements. | Must |
+| FR-06 | Certificate upload | The system shall allow users to upload supported certificate files and associate each file with a category and metadata. Uploading a certificate shall not trigger AI extraction. | Must |
+| FR-07 | Certificate extraction | When the user explicitly requests it, the system should extract available text and fields such as issuer, title, date and program using OCR/AI where possible. | Should |
+| FR-08 | Extraction verification | The system shall show extracted details for user review and allow correction. It shall add them to the user's career profile as verified information only after the user confirms them. This applies wherever FR-07 is delivered. | Must |
+| FR-09 | Certificate organization | The system shall allow users to search, filter, categorize, view and remove their stored certificates. | Must |
+| FR-10 | Job description input | The system shall allow users to paste or enter a job description and optionally save it with an application. | Must |
+| FR-11 | Job analysis | The system shall identify relevant role details, skills, qualifications and keywords from an entered job description. | Must |
+| FR-12 | Profile matching | The system shall compare extracted job requirements with the user's saved career information and identify relevant matches and gaps. | Must |
+| FR-13 | Existing resume import | The system shall allow users to upload an existing resume in supported PDF or DOCX format. | Must |
+| FR-14 | Resume content extraction | The system shall extract readable resume text and organize supported sections for user review. | Must |
+| FR-15 | Existing resume tailoring | The system shall use the existing resume, job description and verified career information to suggest a tailored version. | Must |
+| FR-16 | New resume generation | The system shall allow users to create a resume from their saved profile and selected career records without uploading an existing resume. | Must |
+| FR-17 | AI regeneration | The system shall allow users to request AI-assisted regeneration or improvement of resume content or selected sections. | Must |
+| FR-18 | Manual editing | The system shall allow users to review and manually edit generated resume content before export. | Must |
+| FR-19 | Resume versioning | The system shall allow users to save and revisit multiple resume versions associated with different roles or applications. | Must |
+| FR-20 | PDF export | The system shall generate a downloadable PDF resume from approved resume content. | Must |
+| FR-21 | DOCX export | The system should generate an editable DOCX resume from approved resume content. | Later |
+| FR-22 | LaTeX export | The system shall generate downloadable LaTeX source code (.tex) using a supported template so users can compile it in Overleaf or another LaTeX environment. | Must |
+| FR-23 | Template selection | The system should allow users to select from a small set of clean resume templates, including a LaTeX-compatible option. | Should |
+| FR-24 | Application tracking | The system shall allow users to create and update application records containing company, role, date, status and notes. | Must |
+| FR-25 | Resume association | The system shall allow a user to associate a saved resume version with an application record. | Must |
+| FR-26 | Dashboard summary | The system should display useful summaries such as saved certificates, resume versions, recent activity and application statuses. | Should |
+| FR-27 | Record deletion | The system shall allow users to delete their own records and associated uploaded files, subject to retention and backup policies. | Must |
+| FR-28 | Certificate download | The system shall allow users to download the original file of an individual stored certificate. | Must |
+| FR-29 | Academic period organization | The system shall allow users to organize their certificates by academic year and semester. Both fields shall be optional. | Must |
+| FR-30 | Custom collections | The system shall allow users to create and delete custom collections and organize their certificates within them. A certificate may belong to multiple collections. Deleting a collection shall not delete its certificates. | Must |
+| FR-31 | Bulk certificate download | The system shall allow users to select multiple stored certificates and download their original files as a single ZIP file. | Must |
+| FR-32 | Saving resume details to profile | The system should allow users to save information extracted from an uploaded resume to their Career Profile. Wherever this is delivered, the system shall present the extracted details for review and save only those the user selects and confirms. | Should |
+
+### 3.1 Resume Generation Rules
+
+- The same verified career profile may be used to create different resume versions for different job descriptions.
+- Users must be able to choose which career records are included in a resume.
+- AI may rephrase or prioritize truthful information but must not create unsupported claims.
+- The user must be able to inspect and edit generated content before export.
+- The original uploaded resume must not be overwritten when a tailored version is created.
+- LaTeX export must provide source code; compilation and final PDF rendering may occur in Overleaf or another external LaTeX editor.
+- The initial release may provide a limited set of controlled templates rather than unrestricted visual layout editing.
+- Information extracted from an uploaded resume shall be marked as unverified until the user confirms it. Nothing shall enter the verified Career Profile automatically.
+- Saving resume details to the Career Profile is optional. A user may tailor an uploaded resume without saving any of its details.
+
+### 3.2 Certificate Processing Rules
+
+- Uploading a certificate shall store the file and its user-entered metadata only. It shall not start AI extraction.
+- AI extraction shall start only when the user explicitly requests it for a stored certificate.
+- All upload, organization, viewing and download features shall work without AI extraction.
+- The original uploaded certificate shall be retained separately from extracted metadata. Extraction, correction and organization shall never alter or replace it.
+- The original file shall be kept until the user chooses to delete it under FR-09 or FR-27.
+- Extracted information shall be marked as unverified until the user confirms it, and shall not be added to the career profile before then.
+- If extraction fails or is incomplete, the user shall be able to enter or correct details manually.
+- Academic year and semester may each be left blank. Certificates without them shall remain available in search, collections and downloads.
+- Removing a certificate from a collection, or deleting the collection, shall not delete the certificate or remove it from other collections.
+- Individual and ZIP downloads shall contain the original uploaded files and only files the requesting user owns.
+- The system should support common document and image formats selected for the MVP; exact file types and size limits will be set during technical design.
+
+---
+
+## 4. External Interface Requirements
+
+### 4.1 User Interface
+
+- The interface shall provide clear navigation between Dashboard, Career Vault, Resume Studio, Job Analyzer, Application Tracker and Profile.
+- Forms shall provide labels, validation messages and clear success or failure feedback.
+- AI extraction shall be offered as a clearly labelled, separate action, not as part of the upload step.
+- Long-running actions such as file upload, extraction, ZIP preparation and resume generation shall show progress or status.
+- The interface shall be responsive and usable on common desktop and mobile screen sizes.
+- Users shall be able to review AI output before it is saved or exported.
+- Where saving resume details is delivered (FR-32), users shall be able to select individual details before confirming what is saved to the Career Profile.
+
+### 4.2 Software Interfaces
+
+| Interface | Purpose |
+|---|---|
+| Database | Persist user accounts, career records, job descriptions, resume versions and applications. |
+| Object/file storage | Store original certificates and uploaded resumes securely. |
+| OCR/document parser | Extract text from supported certificate files on request, and from supported resume files. |
+| AI service/API | Analyze job descriptions, extract structured details and assist with resume content. |
+| Document generation | Generate PDF and LaTeX source from structured resume data. DOCX generation is planned for a later release. |
+| Deployment platform | Host the web application and supporting services. |
+
+### 4.3 File Interfaces
+
+The MVP shall accept supported certificate uploads and existing resumes in PDF or DOCX. The exact upload limits, MIME-type allowlist and file-size limits shall be confirmed during implementation.
+
+MVP resume exports shall be PDF and LaTeX source. DOCX export is planned for a later release. This does not affect DOCX resume import (FR-13), which remains in the MVP.
+
+Stored certificates shall be downloadable individually in their original format, or together as a ZIP file.
+
+### 4.4 External Service Failure
+
+If an AI, OCR or file service is unavailable, the system shall communicate the failure clearly, avoid silently saving incomplete results as verified data, and allow manual entry or retry where practical.
+
+---
+
+## 5. Non-Functional Requirements
+
+| ID | Quality attribute | Requirement |
+|---|---|---|
+| NFR-01 | Security | All private career records and files shall require authentication and user-level authorization. |
+| NFR-02 | Privacy | The system shall collect and expose only information needed for its stated features and shall not make user documents public by default. |
+| NFR-03 | Data integrity | The system shall preserve original uploaded files and distinguish raw extracted data from user-verified data. |
+| NFR-04 | Reliability | The system shall provide clear error states and avoid losing user changes during ordinary workflows. |
+| NFR-05 | Usability | Core workflows shall use clear labels, understandable feedback and a consistent interface. |
+| NFR-06 | Performance | Common navigation and saved-record views should respond promptly under normal expected MVP usage; file and AI operations may take longer and shall show progress. |
+| NFR-07 | Maintainability | The application shall use modular components and documented interfaces so features can be changed independently. |
+| NFR-08 | Scalability | The data model shall support multiple independent users and allow future expansion to institutional features. |
+| NFR-09 | Portability | The web application shall work on current mainstream browsers and responsive screen sizes. |
+| NFR-10 | Accessibility | The interface should use semantic structure, keyboard-accessible controls, readable contrast and descriptive form labels. |
+| NFR-11 | AI transparency | AI-generated suggestions shall be identifiable as suggestions and shall remain subject to user review. |
+| NFR-12 | Export quality | Generated resumes shall use selectable text where possible and maintain consistent section hierarchy and readable formatting. |
+
+---
+
+## 6. Data Requirements and High-Level Model
+
+### 6.1 Core Data Entities
+
+| Entity | Representative information |
+|---|---|
+| User | Account identifier, email, authentication reference, account settings. |
+| CareerProfile | Name, contact details, summary, education and profile preferences. |
+| CareerRecord | Skills, projects, experience, achievements and other structured career details. |
+| Certificate | Owner, file reference, category, title, issuer, issue date, academic year (optional), semester (optional), extracted text and verification status. |
+| CertificateCollection | Owner and collection name. |
+| CollectionMembership | Link between one certificate and one collection. |
+| JobDescription | Owner, company, role, source text and extracted requirements. |
+| Resume | Owner, title, target role, original file reference and extracted content (if uploaded), structured content, source type and created/updated dates. |
+| ResumeVersion | Version history, selected career records, job description reference and generated content. |
+| Application | Company, role, application date, status, notes and linked resume version. |
+
+### 6.2 Data Relationships
+
+- One user owns one primary career profile and may own many career records.
+- One user may upload many certificates; each certificate belongs to one user.
+- One user may create many certificate collections; each collection belongs to one user.
+- Certificates and collections have a many-to-many relationship: a collection may contain many certificates, and a certificate may belong to zero, one or many collections. Each CollectionMembership links one certificate to one collection, and the same pair shall not be linked twice.
+- A certificate and the collections it belongs to must have the same owner.
+- Deleting a collection removes only the collection and its memberships. Deleting a certificate removes that certificate and its memberships, but not the collections.
+- Details extracted from a certificate or uploaded resume stay with that source as unverified data. Only details the user confirms are saved to the CareerProfile or as CareerRecords.
+- One user may save many job descriptions, resumes and applications.
+- A resume may have multiple saved versions.
+- An application may reference one resume version, while a resume version may be associated with more than one application if the user chooses.
+- Uploaded files shall be referenced through secure storage identifiers rather than exposed public file paths.
+
+### 6.3 Single Source of Truth
+
+Career information shall be maintained as structured records independent of any one resume file. Resume versions shall store a snapshot of the content used at generation time so that later profile updates do not unexpectedly alter previously saved resumes.
+
+---
+
+## 7. Constraints, Assumptions and Dependencies
+
+### 7.1 Constraints
+
+- The first release is a student/job-seeker product, not a full institutional placement management system.
+- AI and OCR accuracy depends on input quality, model capability and external service availability.
+- PDF parsing may be less reliable for scanned, image-only or complex multi-column resumes.
+- LaTeX output will be based on supported templates and may require user compilation in an external editor.
+- ATS behaviour varies by employer and platform; the product can improve structure and relevance but cannot guarantee a score or outcome.
+
+### 7.2 Assumptions
+
+- Users have internet access and a supported web browser.
+- Users provide truthful and accurate profile information.
+- Users have the right to upload and process the certificates and resumes they provide.
+- Users will review extracted and generated information before relying on it.
+- External AI, OCR, database, storage and hosting services can be configured for the application.
+
+### 7.3 Dependencies
+
+The implementation may depend on a web framework, relational database, ORM, authentication library, secure object storage, document parsing/OCR tools, an AI API and document generation libraries. Exact vendors and versions shall be confirmed in the technical design and recorded in the project README.
+
+---
+
+## 8. MVP Scope and Future Enhancements
+
+### 8.1 MVP – Initial Release
+
+#### 8.1.1 Required for the MVP (Must)
+
+| Area | MVP scope | Requirements |
+|---|---|---|
+| Accounts | Registration, login, logout and private user workspace. | FR-01 to FR-03 |
+| Profile | Basic personal, education, skills, project, experience and achievement records. | FR-04, FR-05 |
+| Career Vault | Certificate upload, manual metadata entry, categorization, search, filtering, viewing and deletion. | FR-06, FR-09, FR-27 |
+| Career Vault | Individual download, optional academic year and semester organization, custom collections and bulk ZIP download. | FR-28 to FR-31 |
+| Job analysis | Paste a job description, extract role requirements and keywords, and identify matches and gaps. | FR-10 to FR-12 |
+| Resume | Upload and parse an existing resume; create a new resume from saved information; AI-assisted tailoring and regeneration. | FR-13 to FR-17 |
+| Editing and export | Review/edit content; PDF and LaTeX source export. | FR-18, FR-20, FR-22 |
+| Versions | Save and revisit generated resume versions. | FR-19 |
+| Applications | Basic application records, status updates and linked resume versions. | FR-24, FR-25 |
+
+#### 8.1.2 Included in the MVP if time permits (Should)
+
+| Area | Scope | Requirements |
+|---|---|---|
+| Extraction | Basic OCR/AI-assisted certificate extraction, run only on user request, subject to feasibility. If delivered, user review and confirmation is mandatory. | FR-07, FR-08 |
+| Resume details | Save details from an uploaded resume to the Career Profile. If delivered, user selection and confirmation is mandatory. | FR-32 |
+| Templates | Choice from a small set of clean resume templates. | FR-23 |
+| Dashboard | Basic summaries and recent activity. | FR-26 |
+
+### 8.2 Future Enhancements (Later)
+
+- DOCX resume export (FR-21). This is a planned product feature, not an MVP priority.
+- Institutional dashboards and placement-cell workflows.
+- Advanced visual resume editor with drag-and-drop layout controls.
+- Additional resume templates and more detailed template customization.
+- Automated application reminders and calendar integration.
+- Analytics on application progress and resume versions.
+- More advanced parsing for scanned documents and complex resume layouts.
+- Optional integrations with cloud drives or job platforms, subject to user permission and service availability.
+
+### 8.3 Explicitly Out of Scope for the MVP
+
+- Automatically applying to jobs on behalf of users.
+- Guaranteeing ATS scores, interview calls or job offers.
+- A public social network or public certificate directory.
+- Full college placement management and recruiter portals.
+- Unrestricted AI-generated claims not supported by user-provided information.
+
+---
+
+## 9. Acceptance Criteria
+
+The MVP will be considered ready for initial release when the following end-to-end checks pass. AC-01 to AC-12 are unchanged from Version 1.0. AC-13 to AC-20 are new in Version 1.1.
+
+| ID | Acceptance condition |
+|---|---|
+| AC-01 | A new user can register, log in and access a private workspace. |
+| AC-02 | A user can create and update profile information and career records. |
+| AC-03 | A user can upload a certificate, add or correct its metadata, and find it later in the Career Vault. |
+| AC-04 | A user can enter a job description and receive a structured summary of role requirements. |
+| AC-05 | A user can upload a supported existing resume, review extracted content and create a tailored version. |
+| AC-06 | A user with no existing resume can select saved career information and generate a new resume. |
+| AC-07 | A user can request AI-assisted regeneration, review the result and edit it before export. |
+| AC-08 | A user can save more than one resume version and reopen a previously saved version. |
+| AC-09 | A user can download a PDF and a LaTeX source file from supported resume content. |
+| AC-10 | A user can create an application record and associate it with a saved resume version. |
+| AC-11 | One user cannot access another user's private profile, certificates, resumes or applications. |
+| AC-12 | If extraction or AI processing fails, the system displays a useful error and does not mark unverified output as verified. |
+| AC-13 | Uploading a certificate completes without starting AI extraction. |
+| AC-14 | If certificate extraction is delivered, it runs only when requested, leaves the original file unchanged, and adds details to the career profile only after the user confirms them. |
+| AC-15 | A user can download the original file of an individual certificate. |
+| AC-16 | A user can organize certificates by academic year and semester, and can save a certificate with either or both left blank. |
+| AC-17 | A user can create a custom collection and organize certificates within it. |
+| AC-18 | A user can select several certificates and download a ZIP containing exactly the original files selected. |
+| AC-19 | A user can add one certificate to several collections, and deleting one of those collections leaves the certificate and its other collections intact. |
+| AC-20 | If saving resume details is delivered, a user can review details extracted from an uploaded resume and save only the ones they select and confirm. Unconfirmed details do not appear in the Career Profile. |
+
+Testing shall include normal workflows, invalid inputs, service failures, file validation, authorization checks and representative resume/certificate samples.
+
+---
+
+## 10. Glossary
+
+| Term | Meaning |
+|---|---|
+| ATS | Applicant Tracking System – software employers may use to receive, parse and manage applications. |
+| Career Vault | The user's private repository of certificates and structured professional information. |
+| Career Profile | The user's verified personal, academic and career information, including career records such as skills, projects and experience. |
+| Certificate Vault | The certificate storage, organization and download part of the Career Vault. |
+| Collection | A named group of certificates created by a user. A certificate can be in more than one. |
+| OCR | Optical Character Recognition – technology used to detect text in images or scanned documents. |
+| LaTeX | A document preparation system; CareerVault will provide source code that can be compiled externally. |
+| Overleaf | An online LaTeX editor and collaboration platform. |
+| Resume version | A saved snapshot of resume content created for a particular role or application. |
+| Structured career data | Information stored in defined fields rather than only as free-form document text. |
+| AI-assisted | Generated or analyzed with an AI service, with user review before final use. |
+
+---
+
+## Appendix A – Revision History
+
+| Version | Status | Summary |
+|---|---|---|
+| 1.0 | Archived | Initial finalized baseline. |
+| 1.1 | Current | Requirements reconciliation, detailed below. |
+
+### Changes from Version 1.0 to 1.1
+
+| Topic | Change | Sections affected |
+|---|---|---|
+| DOCX export | FR-21 moved from Should to Later. DOCX resume import is unaffected. | 1.3, 2.1, 3, 4.2, 4.3, 8.1, 8.2 |
+| Certificate extraction | Runs only on explicit user request; confirmation is required before details enter the career profile. FR-07 remains Should. | 1.3, 2.4, 2.5, 3 (FR-06 to FR-08), 3.2, 4.1, 4.2, 8.1, 9 (AC-13, AC-14) |
+| Original files | Clarified that no processing alters the original, which is kept until the user deletes it. | 3.2 |
+| Certificate Vault | Added individual download, academic year and semester organization, custom collections and ZIP download as Must. | 2.1, 2.5, 3 (FR-28 to FR-31), 3.2, 4.1, 4.3, 6.1, 6.2, 8.1, 9 (AC-15 to AC-18), 10 |
+| Collections | A certificate may belong to multiple collections, and deleting a collection keeps its certificates. Data model changed to many-to-many. | 2.5, 3 (FR-30), 3.2, 6.1, 6.2, 9 (AC-19), 10 |
+| Academic period | Academic year and semester are both optional. | 2.5, 3 (FR-29), 3.2, 6.1, 8.1, 9 (AC-16) |
+| Resume details | Details extracted from an uploaded resume may be saved to the Career Profile, but only those the user selects and confirms. Added as Should. | 1.3, 2.4, 2.5, 3 (FR-32), 3.1, 4.1, 6.1, 6.2, 8.1, 9 (AC-20), 10 |
+| Scope clarity | Split MVP scope into Must and Should, linked it to requirement IDs, and listed items already required in Section 3 but missing from the v1.0 scope table. | 3, 8.1 |
+| Dashboard wording | FR-26 changed from "shall" to "should" to match its existing Should priority. | 3 |
+
+---
+
+## Appendix B – Open Decisions
+
+These points are not settled by this version. Each should be decided before the related feature is designed. OD-01 to OD-04 have been resolved and incorporated into this version.
+
+| ID | Question | Related requirements |
+|---|---|---|
+| OD-05 | What are the supported file types, file-size limits and ZIP download limits? | FR-06, FR-13, FR-31 |
+| OD-06 | What retention and backup policy applies after a user deletes a file? | FR-27 |
+
+---
+
+Document status: SRS Version 1.1 – current baseline for MVP planning. Any changes to scope or requirements should be recorded as updates to this document. Detailed UI wireframes, database schema, API specifications, security design and test cases will be produced in subsequent project phases.
