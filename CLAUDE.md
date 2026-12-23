@@ -54,14 +54,14 @@ Before implementing any feature, inspect relevant project documentation.
 Important documents will be maintained under:
 
 - docs/SRS/
-- docs/user-flows/
+- docs/System-Design/User-Flows/
 - docs/architecture/
 - docs/database/
 - docs/development-log/
 
-SRS Version 1.1 (docs/SRS/CareerVault_SRS_v1.1.md) is the current requirements baseline. It holds the full requirements, acceptance criteria and open decisions. This file only summarizes it; if the two disagree, follow the SRS and report the difference.
+SRS Version 1.2 (docs/SRS/CareerVault_SRS_v1.2.md) is the current requirements baseline. It holds the full requirements, acceptance criteria and open decisions. This file only summarizes it; if the two disagree, follow the SRS and report the difference.
 
-SRS Version 1.0 (docs/SRS/CareerVault_Finalized_SRS_v1.0.pdf) is archived. Do not modify it.
+SRS Version 1.1 (docs/SRS/CareerVault_SRS_v1.1.md) is the previous baseline and SRS Version 1.0 (docs/SRS/CareerVault_Finalized_SRS_v1.0.pdf) is archived. Do not modify either.
 
 If implementation requires changing an established requirement, explain the reason and request approval before changing the scope. Record approved changes in the SRS.
 
@@ -86,6 +86,7 @@ Not yet proposed, to be decided during architecture design:
 - OCR and document parsing
 - PDF generation
 - ZIP file creation
+- Email delivery (verification and password-reset emails)
 
 These choices are proposed, not automatically approved implementation decisions.
 
@@ -242,7 +243,8 @@ The project is currently in the system design and development-environment setup 
 
 Completed:
 - Initial SRS Version 1.0 (archived).
-- Requirements reconciliation and SRS Version 1.1.
+- Requirements reconciliation and SRS Version 1.1 (previous baseline).
+- Authentication requirements and SRS Version 1.2.
 - Product scope and target audience definition.
 - Initial Career Vault requirements.
 - Initial Resume Studio requirements.
@@ -252,7 +254,7 @@ Completed:
 - Git remote configuration.
 
 Pending:
-- Resolve the remaining open decisions in the SRS (file types and limits; retention and backup policy).
+- Resolve the remaining open decisions in the SRS (file types and limits; retention and backup policy; authentication link expiry, password rules and attempt limits).
 - Finalize all user flows.
 - Finalize system architecture.
 - Design database schema and ER diagram.
@@ -280,7 +282,8 @@ This summarizes SRS Section 8. Build Must items first.
 
 Must – required for the MVP:
 
-- Registration, login, logout and private accounts.
+- Registration and login with email/password or Google, email verification, password reset, logout and private accounts. Follow the authentication rules in SRS Section 3.3 (FR-33 to FR-46).
+- Dashboard page after login, with a prompt to complete the Career Profile. Never force profile completion.
 - Profile and career records.
 - Certificate Vault features listed in Section 9, except AI extraction.
 - Job description input and analysis, including matches and gaps against the user's saved career information.
