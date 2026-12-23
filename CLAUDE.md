@@ -11,10 +11,22 @@ The platform helps users:
 - Tailor existing resumes.
 - Generate new resumes using stored career information.
 - Generate multiple resume versions for different opportunities.
-- Export resumes as PDF, DOCX and LaTeX source code.
+- Export resumes as PDF and LaTeX source code (DOCX export is planned for a later release).
 - Track internship and job applications.
 
 The initial product targets individual users. The architecture should allow potential future expansion to colleges and placement cells.
+
+Major modules, named as in the SRS:
+
+- Authentication and profile
+- Career Vault (certificates, skills, education, projects, experience and achievements)
+- Job Description Analyzer
+- Resume Studio
+- Resume export
+- Application Tracker
+- Dashboard
+
+See Section 14 for what is in the MVP and what comes later.
 
 ## 2. Development Philosophy
 
@@ -42,14 +54,18 @@ Before implementing any feature, inspect relevant project documentation.
 Important documents will be maintained under:
 
 - docs/SRS/
-- docs/user-flows/
+- docs/System-Design/User-Flows/
 - docs/architecture/
 - docs/database/
 - docs/development-log/
 
-The finalized SRS Version 1.0 is the initial requirements baseline.
+SRS Version 1.3 (docs/SRS/CareerVault_SRS_v1.3.md) is the current requirements baseline. It holds the full requirements, acceptance criteria and open decisions. This file only summarizes it; if the two disagree, follow the SRS and report the difference.
 
-If implementation requires changing an established requirement, explain the reason and request approval before changing the scope.
+SRS Version 1.2 (docs/SRS/CareerVault_SRS_v1.2.md) is the previous baseline. Versions 1.1 (docs/SRS/CareerVault_SRS_v1.1.md) and 1.0 (docs/SRS/CareerVault_Finalized_SRS_v1.0.pdf) are archived. Do not modify any of them.
+
+If implementation requires changing an established requirement, explain the reason and request approval before changing the scope. Record approved changes in the SRS.
+
+Do not assume an answer to anything listed under Open Decisions in the SRS. Ask the developer.
 
 ## 4. Proposed Technology Stack
 
@@ -65,9 +81,16 @@ The currently proposed stack is:
 - AI integration: Claude API
 - Deployment: Vercel
 
+Not yet proposed, to be decided during architecture design:
+
+- OCR and document parsing
+- PDF generation
+- ZIP file creation
+- Email delivery (verification and password-reset emails)
+
 These choices are proposed, not automatically approved implementation decisions.
 
-Discuss and finalize the technical architecture before introducing the relevant dependencies.
+Discuss and finalize the technical architecture before introducing the relevant dependencies. Record the confirmed choices and versions in README.md.
 
 ## 5. Feature Development Workflow
 
@@ -118,6 +141,15 @@ Suggested commit prefixes:
 - Follow secure coding practices.
 - Keep components and functions focused on clear responsibilities.
 
+Security, privacy and reliability requirements:
+
+- Require authentication and check ownership on every access to private records and files.
+- Never let one user access another user's data.
+- Never make user documents public by default or expose public file paths.
+- Show clear errors when an AI, OCR or file service fails, and allow retry or manual entry where practical.
+- Show progress for long-running actions.
+- Build responsive, accessible interfaces.
+
 ## 8. AI Integration Rules
 
 CareerVault must never invent a user's qualifications, skills, work experience or achievements.
@@ -126,28 +158,54 @@ AI-generated information must be based on user-provided or verified career infor
 
 Certificate uploads must not automatically trigger AI extraction.
 
-AI extraction is optional and should occur only when the user requests it.
+AI extraction from certificates is optional and must occur only when the user explicitly requests it.
 
 Extracted information must remain distinguishable from user-verified information.
 
+Information extracted from certificates or uploaded resumes must be reviewed and confirmed by the user before being added to their Career Profile. Nothing may enter the verified Career Profile automatically.
+
+Extracted details may update a certificate's own details only for the fields the user confirms. Never silently overwrite manually entered information.
+
+If AI processing fails, never mark incomplete or unverified output as verified.
+
+AI-generated suggestions must be identifiable as suggestions.
+
 Users must be able to review generated resume content before exporting it.
 
-## 9. Certificate Repository Rules
+## 9. Certificate Vault Rules
 
-The Certificate Repository is primarily a document storage and retrieval system.
+The Certificate Vault is the certificate part of the Career Vault. It is primarily a document storage and retrieval system.
 
-Users must be able to:
-- Upload certificates.
-- Categorize certificates.
-- Organize them by academic year and semester.
-- Create custom collections.
-- Search and filter certificates.
-- Preview and download individual certificates.
+All of the following are required for the MVP. Users must be able to:
+- Upload certificates and enter their metadata manually. Title and category are mandatory; issuer and issue date are optional.
+- Categorize certificates from this predefined list: Course, Workshop, Internship, Competition, Achievement, Conference, Volunteering and Other.
+- Organize them by academic year and semester (predefined options, with Semester 1 to Semester 8; each field is optional independently of the other).
+- Create, rename and delete custom collections.
+- Search certificates and filter them by category, academic year, semester and collection.
+- View and delete certificates.
+- Download individual certificates.
 - Download multiple selected certificates as a ZIP.
 
-AI-based information extraction is optional.
+Collection rules:
 
-Original uploaded files must be preserved independently of extracted metadata.
+- A certificate can belong to multiple collections (many-to-many relationship).
+- Deleting a collection must never delete its certificates or affect their other collections.
+- Collection names are unique per user, not globally. Compare them without regard to capital letters, leading or trailing spaces, or repeated spaces.
+
+Upload, deletion and ZIP rules:
+
+- Detect exact duplicate files with SHA-256, only among the same user's certificates. Warn the user and let them continue or cancel; never reject automatically.
+- Ask for confirmation before deleting a certificate or collection.
+- Deleting a certificate must not delete details already confirmed in the Career Profile. Explain this before deletion.
+- Never deliver an incomplete ZIP. Give files that share a name unique names inside the ZIP without changing the originals.
+
+These features must work without AI extraction.
+
+AI-based information extraction is a separate, user-requested action. It is included in the MVP if time permits (see Section 8 for its rules).
+
+Original uploaded files must be preserved independently of extracted metadata. Never alter or replace them; remove them only when the user deletes them.
+
+Downloads must contain the original files and only files the user owns.
 
 ## 10. Resume Studio Rules
 
@@ -159,10 +217,19 @@ Resume Studio must support:
 4. Manual content editing.
 5. Multiple saved resume versions.
 6. PDF export.
-7. DOCX export.
-8. LaTeX source-code export.
+7. LaTeX source-code export.
+
+DOCX export is planned for a later release and is not an MVP priority. Importing an existing resume in PDF or DOCX format is part of the MVP.
+
+Template selection is included in the MVP if time permits.
 
 Users must be able to select relevant career information before generating a resume.
+
+Saving information extracted from an uploaded resume to the Career Profile is included in the MVP if time permits. If it is built, present the extracted details for review and save only those the user selects and confirms. Saving is optional for users and is not required for tailoring.
+
+Never overwrite the original uploaded resume when creating a tailored version.
+
+Each saved version must store a snapshot of its content so that later profile changes do not alter it.
 
 LaTeX output should use controlled templates and produce compilable source code.
 
@@ -185,7 +252,10 @@ Avoid overwhelming the developer with large amounts of code.
 The project is currently in the system design and development-environment setup phase.
 
 Completed:
-- Initial SRS Version 1.0.
+- Initial SRS Version 1.0 (archived).
+- Requirements reconciliation and SRS Version 1.1 (archived).
+- Authentication requirements and SRS Version 1.2 (previous baseline).
+- Certificate Vault requirements and SRS Version 1.3.
 - Product scope and target audience definition.
 - Initial Career Vault requirements.
 - Initial Resume Studio requirements.
@@ -195,6 +265,7 @@ Completed:
 - Git remote configuration.
 
 Pending:
+- Resolve the remaining open decisions in the SRS (file types and limits; retention and backup policy; authentication link expiry, password rules and attempt limits).
 - Finalize all user flows.
 - Finalize system architecture.
 - Design database schema and ER diagram.
@@ -215,3 +286,41 @@ Until the developer explicitly approves moving into implementation:
 First help establish the documentation and design foundation.
 
 The overall objective is to build a complete, maintainable and deployable product while ensuring the developer understands the engineering decisions and implementation.
+
+## 14. MVP Scope
+
+This summarizes SRS Section 8. Build Must items first.
+
+Must – required for the MVP:
+
+- Registration and login with email/password or Google, email verification, password reset, logout and private accounts. Follow the authentication rules in SRS Section 3.3 (FR-33 to FR-46).
+- Dashboard page after login, with a prompt to complete the Career Profile. Never force profile completion.
+- Profile and career records.
+- Certificate Vault features listed in Section 9, except AI extraction.
+- Job description input and analysis, including matches and gaps against the user's saved career information.
+- Resume import, tailoring, new resume generation, AI regeneration, manual editing and saved versions.
+- PDF and LaTeX export.
+- Application tracking, including linking a saved resume version to an application.
+- Deletion of the user's own records and uploaded files.
+
+Should – included in the MVP if time permits:
+
+- AI certificate extraction on user request. If it is built, user review and confirmation is mandatory.
+- Saving resume details to the Career Profile. If it is built, user selection and confirmation is mandatory.
+- Resume template selection.
+- Dashboard summaries.
+
+Later – planned after the MVP:
+
+- DOCX export.
+- Other future enhancements listed in SRS Section 8.2, including institutional features.
+
+Out of scope for the MVP:
+
+- Applying to jobs automatically on behalf of users.
+- Guaranteeing ATS scores, interviews or job offers.
+- A public social network or public certificate directory.
+- Full college placement management and recruiter portals.
+- AI-generated claims not supported by user-provided information.
+
+The MVP is ready for release only when the acceptance criteria in SRS Section 9 pass.
