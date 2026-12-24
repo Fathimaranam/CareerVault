@@ -3,9 +3,10 @@
 | Field | Details |
 |---|---|
 | Status | Rules approved; file limits and retention still open (see [Open decisions](#open-decisions)) |
-| Requirements baseline | [SRS v1.4](../../SRS/CareerVault_SRS_v1.4.md) |
-| Related requirements | FR-03 to FR-05, FR-07, FR-08, FR-12, FR-14 to FR-16, FR-27, FR-32, FR-42, FR-49, FR-50, FR-52, FR-55 to FR-65, NFR-01, NFR-03, NFR-04, AC-02, AC-11, AC-12, AC-14, AC-20, AC-29, AC-38, AC-39, AC-45 to AC-57 |
+| Requirements baseline | [SRS v1.5](../../SRS/CareerVault_SRS_v1.5.md) |
+| Related requirements | FR-03 to FR-05, FR-07, FR-08, FR-12, FR-14 to FR-16, FR-27, FR-32, FR-42, FR-49, FR-50, FR-52, FR-55 to FR-65, FR-69 to FR-71, FR-73, NFR-01 to NFR-04, AC-02, AC-11, AC-12, AC-14, AC-20, AC-29, AC-38, AC-39, AC-45 to AC-57, AC-61 to AC-64, AC-67, AC-73, AC-75 |
 | Previous flow | [02 – Certificate Vault](02-Certificate-Vault.md) |
+| Next flow | [04 – Resume Studio: Existing Resume](04-Resume-Studio.md) |
 | Not covered | Certificate storage, resume tailoring and generation, account settings, and the technical design of AI extraction |
 
 This document shows how a user builds and maintains their Career Profile, by typing information or by importing it from a certificate or resume. Every flow starts with a logged-in user, who can only see and change their own profile.
@@ -172,7 +173,7 @@ Diagrams 5 and 6 use three features that are easy to confuse:
 | Feature | SRS | In the MVP? | What it does |
 |---|---|---|---|
 | Certificate extraction | FR-07 | Optional (Should) | Reads details from a certificate, only when the user asks. |
-| Resume text extraction | FR-14 | **Required** (Must) | Reads an uploaded resume so that it can be reviewed and tailored. |
+| Resume text extraction | FR-14 | **Required** (Must) | Reads an uploaded resume so that it can be reviewed, confirmed and tailored. |
 | Saving resume details to the Career Profile | FR-32 | Optional (Should) | Copies the resume details the user selects and confirms into the profile. |
 
 So reading a resume always happens when one is uploaded, but nothing from it reaches the Career Profile unless the user chooses that as a separate step.
@@ -212,21 +213,29 @@ Confirmed details can also update the certificate's own details, as part of the 
 
 ## 6. Import from a resume
 
-The first part, reading the resume, is required for the MVP (FR-14). The second part, saving details to the Career Profile, is included only if time permits (FR-32). Tailoring never depends on it.
+The first part, reading, reviewing and confirming the resume, is required for the MVP (FR-14, FR-73). The second part, saving details to the Career Profile, is optional for the user and is included only if time permits (FR-32). Tailoring never depends on it.
 
 ```mermaid
 flowchart TD
-    Upload([User uploads a resume<br/>File limits open: OD-05]) --> Read[Read the text and<br/>organize it into sections<br/>Required: FR-14]
-    Read --> Works{Text found?}
+    Upload([User uploads a resume<br/>File limits open: OD-05]) --> Read[Local extraction reads<br/>the text automatically,<br/>without external AI]
+    Read --> Works{Readable<br/>text found?}
     Works -->|No| Fail[Explain the problem<br/>Nothing is verified]
-    Fail --> Next{Try again?}
-    Next -->|Yes| Read
-    Next -->|No| Manual[Type the details<br/>instead<br/>Diagram 3]
+    Fail -->|Try again| Read
+    Fail -->|Use another file| Upload
+    Fail -->|Type it in| Manual[Type the content<br/>into the resume]
 
-    Works -->|Yes| Keep[Keep details with the<br/>resume as unverified]
-    Keep --> Tailor([Resume can be reviewed<br/>and tailored])
-    Keep --> Want{Save details to the<br/>Career Profile?<br/>Optional: FR-32}
+    Works -->|Yes| Agree{User agrees to<br/>external AI for<br/>this resume?}
+    Agree -->|Yes| Organize[External AI<br/>suggests sections]
+    Agree -->|No| Hand[Organize the text into<br/>sections by hand]
 
+    Manual --> Keep[Keep content with the<br/>resume, not in the<br/>Career Profile]
+    Organize --> Keep
+    Hand --> Keep
+
+    Keep --> Check[Review, correct and<br/>confirm the resume<br/>Flow 04, Diagram 4]
+    Check --> Tailor([Resume ready<br/>to tailor])
+
+    Keep -.->|Optional| Want{Save details to the<br/>Career Profile?<br/>Optional: FR-32}
     Want -->|Not now| Later([Details stay unverified<br/>with the resume])
     Later -.->|Come back later| Want
     Want -->|Yes| Review[Review, correct and<br/>select details<br/>Nothing is preselected]
@@ -241,15 +250,20 @@ flowchart TD
     classDef success fill:#dcfce7,stroke:#16a34a,color:#111827
     classDef undecided fill:#f3e8ff,stroke:#9333ea,color:#111827,stroke-dasharray:5 5
 
-    class Manual,Later,Review user
-    class Read,Keep,Save system
-    class Works,Next,Want,Confirm question
+    class Manual,Hand,Check,Later,Review user
+    class Read,Organize,Keep,Save system
+    class Works,Agree,Want,Confirm question
     class Fail problem
     class Tailor success
     class Upload undecided
 ```
 
-Details the user does not confirm stay with the resume until they are confirmed or the resume is deleted. They never enter the Career Profile on their own.
+- **Local extraction** reads the text without an external AI service, so it needs no consent. **External AI** only suggests how to organize the text into sections, and only if the user agrees for this resume. The user can withdraw that agreement at any time.
+- Content typed by hand goes into the resume. It reaches the Career Profile only through the optional step, like any other resume detail.
+- Confirming the resume and confirming details for the Career Profile are two different choices. The first never adds anything to the profile, and the second does not need the first. The user can save details from a resume they have not confirmed, as long as they review, select and confirm those details.
+- This diagram is a summary. [04 – Resume Studio](04-Resume-Studio.md) shows every step, including what happens if AI processing fails.
+
+Details the user does not confirm for the Career Profile stay with the resume until they are confirmed or the resume is deleted. They never enter the Career Profile on their own.
 
 ## 7. Check and save imported details
 
@@ -352,12 +366,12 @@ flowchart TD
 | 3 | Add or edit a record | FR-03, FR-05, FR-55, FR-57, FR-61, FR-65 | AC-02, AC-11, AC-45, AC-47, AC-52, AC-56 |
 | 4 | Delete a record | FR-03, FR-05, FR-27, FR-52 | AC-11, AC-57 |
 | 5 | Import from a certificate | FR-07, FR-08, FR-50, FR-59, FR-60 | AC-12, AC-14, AC-39, AC-50, AC-51 |
-| 6 | Import from a resume | FR-14, FR-15, FR-32, FR-60, FR-64 | AC-12, AC-20, AC-51, AC-55 |
+| 6 | Import from a resume | FR-14, FR-15, FR-32, FR-60, FR-64, FR-69 to FR-71, FR-73 | AC-12, AC-20, AC-51, AC-55, AC-61 to AC-64, AC-67, AC-73, AC-75 |
 | 7 | Check and save imported details | FR-49, FR-55, FR-57, FR-60 to FR-62, FR-65 | AC-38, AC-45, AC-51 to AC-53, AC-56 |
 | 8 | Handle similar information | FR-57, FR-58, FR-61 | AC-48, AC-49, AC-52 |
 | 9 | Incomplete profile | FR-42, FR-56 | AC-29, AC-46 |
 
-NFR-01 (login and ownership checks) applies to every workflow. NFR-03 (keep original files, and keep extracted data separate from verified data) applies to Diagrams 5 to 7. NFR-04 (clear errors, and no lost changes) applies wherever something is saved.
+NFR-01 (login and ownership checks) applies to every workflow. NFR-03 (keep original files, and keep extracted data separate from verified data) applies to Diagrams 5 to 7. NFR-02 (privacy) applies to the external AI step in Diagram 6. NFR-04 (clear errors, and no lost changes) applies wherever something is saved.
 
 ## Fields
 

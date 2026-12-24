@@ -59,9 +59,9 @@ Important documents will be maintained under:
 - docs/database/
 - docs/development-log/
 
-SRS Version 1.4 (docs/SRS/CareerVault_SRS_v1.4.md) is the current requirements baseline. It holds the full requirements, acceptance criteria and open decisions. This file only summarizes it; if the two disagree, follow the SRS and report the difference.
+SRS Version 1.5 (docs/SRS/CareerVault_SRS_v1.5.md) is the current requirements baseline. It holds the full requirements, acceptance criteria and open decisions. This file only summarizes it; if the two disagree, follow the SRS and report the difference.
 
-SRS Version 1.3 (docs/SRS/CareerVault_SRS_v1.3.md) is the previous baseline. Versions 1.2 (docs/SRS/CareerVault_SRS_v1.2.md), 1.1 (docs/SRS/CareerVault_SRS_v1.1.md) and 1.0 (docs/SRS/CareerVault_Finalized_SRS_v1.0.pdf) are archived. Do not modify any of them.
+SRS Version 1.4 (docs/SRS/CareerVault_SRS_v1.4.md) is the previous baseline. Versions 1.3 (docs/SRS/CareerVault_SRS_v1.3.md), 1.2 (docs/SRS/CareerVault_SRS_v1.2.md), 1.1 (docs/SRS/CareerVault_SRS_v1.1.md) and 1.0 (docs/SRS/CareerVault_Finalized_SRS_v1.0.pdf) are archived. Do not modify any of them.
 
 If implementation requires changing an established requirement, explain the reason and request approval before changing the scope. Record approved changes in the SRS.
 
@@ -166,6 +166,8 @@ Information extracted from certificates or uploaded resumes must be reviewed and
 
 Extracted details may update a certificate's own details only for the fields the user confirms. Never silently overwrite manually entered information.
 
+Before using an external AI service to organize an uploaded resume into sections, explain what will be sent and why, and get the user's explicit consent. Section 16 has the detailed rules.
+
 If AI processing fails, never mark incomplete or unverified output as verified.
 
 AI-generated suggestions must be identifiable as suggestions.
@@ -225,6 +227,8 @@ Template selection is included in the MVP if time permits.
 
 Users must be able to select relevant career information before generating a resume.
 
+An uploaded resume must be reviewed and confirmed by the user before it can be tailored. Section 16 has the rules for uploading, reading, correcting, confirming and deleting it.
+
 Extracting text from an uploaded resume is required for the MVP, because review and tailoring need it. Do not confuse it with saving the extracted details to the Career Profile, which is optional.
 
 Saving information extracted from an uploaded resume to the Career Profile is included in the MVP if time permits. If it is built, present the extracted details for review and save only those the user selects and confirms. Saving is optional for users and is not required for tailoring.
@@ -257,8 +261,9 @@ Completed:
 - Initial SRS Version 1.0 (archived).
 - Requirements reconciliation and SRS Version 1.1 (archived).
 - Authentication requirements and SRS Version 1.2 (archived).
-- Certificate Vault requirements and SRS Version 1.3 (previous baseline).
-- Career Profile requirements and SRS Version 1.4.
+- Certificate Vault requirements and SRS Version 1.3 (archived).
+- Career Profile requirements and SRS Version 1.4 (previous baseline).
+- Uploaded resume requirements and SRS Version 1.5.
 - Product scope and target audience definition.
 - Initial Career Vault requirements.
 - Initial Resume Studio requirements.
@@ -302,6 +307,7 @@ Must – required for the MVP:
 - Certificate Vault features listed in Section 9, except AI extraction.
 - Job description input and analysis, including matches and gaps against the user's saved career information.
 - Resume import, tailoring, new resume generation, AI regeneration, manual editing and saved versions.
+- Uploaded resume review and confirmation, following the rules in Section 16.
 - PDF and LaTeX export.
 - Application tracking, including linking a saved resume version to an application.
 - Deletion of the user's own records and uploaded files.
@@ -353,3 +359,43 @@ Importing from certificates and resumes:
 - Store each record's source type (manual, certificate or resume). If the source file is deleted, keep the record and its source type, and remove the reference to the file. Editing a record keeps its source type; replacing it uses the source type of the new information.
 - After confirmation, the profile and its source are independent. Changing one must not change the other.
 - Keep unconfirmed resume details with the uploaded resume, marked unverified, until the user confirms them or deletes the resume.
+
+## 16. Uploaded Resume Rules
+
+This summarizes SRS Section 3.5, FR-13 to FR-15, FR-51, FR-52, FR-64 and FR-66 to FR-78. It covers an existing resume up to the point where it is ready to tailor.
+
+Uploading:
+
+- Require a title. Fill it in from the file name at first and let the user edit it. The target role is optional.
+- Detect exact duplicates with SHA-256, only among the same user's resumes. Warn the user and let them continue or cancel.
+- Save every upload as a separate resume. Never replace an existing one automatically.
+
+Reading and organizing:
+
+- Start local text extraction automatically after upload. Local extraction does not use an external AI service.
+- Ask for external AI consent separately for each resume. It covers only organizing the text into sections, not tailoring.
+- Reuse that consent when the same resume is read again for the same purpose. Let the user withdraw it at any time. Withdrawing stops future external AI processing for that resume but does not delete results already generated.
+- If the user declines, show the raw text and let them organize it by hand. They can consent later.
+- If the text cannot be read, explain the problem and let the user try again, upload another file or type the content into the resume, not the Career Profile. Do not promise to read scanned resumes.
+- Support these sections: Contact Details, Summary, Education, Skills, Projects, Experience and Achievements. Keep everything else under "Other"; never discard it.
+- Keep the raw text separate from corrected content until the resume is deleted.
+
+Reviewing and confirming:
+
+- Save incomplete corrections automatically as an unconfirmed draft.
+- Confirming means the content accurately represents the user's resume. Save it on the resume itself. Never create a resume version or add anything to the Career Profile as a result.
+- Require at least one section with content; content only under "Other" is enough. Missing sections, or content only under "Other", give a warning but do not block confirmation.
+- Any content change removes the confirmation. Require the user to confirm again before the next tailoring. Do not offer a way to restore earlier confirmed content in the MVP.
+- Reading a resume again creates a separate draft. Let the user compare and replace section by section. Never overwrite corrections or replace the whole resume automatically. Delete that draft once the user finishes comparing; keep it if they leave partway so they can continue.
+- Confirming a resume and saving its details to the Career Profile are separate. The resume does not need to be confirmed first, but the user must always review, select and confirm the details being saved. Never import anything automatically.
+
+Original file and deletion:
+
+- Let users preview and download the original file.
+- Ask for confirmation before deleting a resume, and explain what is deleted and kept.
+- Delete the original file, raw text, corrections, drafts and unconfirmed details. Keep saved resume versions, the applications linked to them and confirmed Career Profile records. Versions must never depend on the original resume or its file.
+
+Not decided yet (ask the developer):
+
+- Consent for AI processing during tailoring, to be decided when that workflow is designed.
+- How to preview DOCX files, to be decided during architecture design.
