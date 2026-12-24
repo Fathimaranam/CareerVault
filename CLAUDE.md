@@ -59,9 +59,9 @@ Important documents will be maintained under:
 - docs/database/
 - docs/development-log/
 
-SRS Version 1.5 (docs/SRS/CareerVault_SRS_v1.5.md) is the current requirements baseline. It holds the full requirements, acceptance criteria and open decisions. This file only summarizes it; if the two disagree, follow the SRS and report the difference.
+SRS Version 1.6 (docs/SRS/CareerVault_SRS_v1.6.md) is the current requirements baseline. It holds the full requirements, acceptance criteria and open decisions. This file only summarizes it; if the two disagree, follow the SRS and report the difference.
 
-SRS Version 1.4 (docs/SRS/CareerVault_SRS_v1.4.md) is the previous baseline. Versions 1.3 (docs/SRS/CareerVault_SRS_v1.3.md), 1.2 (docs/SRS/CareerVault_SRS_v1.2.md), 1.1 (docs/SRS/CareerVault_SRS_v1.1.md) and 1.0 (docs/SRS/CareerVault_Finalized_SRS_v1.0.pdf) are archived. Do not modify any of them.
+SRS Version 1.5 (docs/SRS/CareerVault_SRS_v1.5.md) is the previous baseline. Versions 1.4 (docs/SRS/CareerVault_SRS_v1.4.md), 1.3 (docs/SRS/CareerVault_SRS_v1.3.md), 1.2 (docs/SRS/CareerVault_SRS_v1.2.md), 1.1 (docs/SRS/CareerVault_SRS_v1.1.md) and 1.0 (docs/SRS/CareerVault_Finalized_SRS_v1.0.pdf) are archived. Do not modify any of them.
 
 If implementation requires changing an established requirement, explain the reason and request approval before changing the scope. Record approved changes in the SRS.
 
@@ -168,6 +168,8 @@ Extracted details may update a certificate's own details only for the fields the
 
 Before using an external AI service to organize an uploaded resume into sections, explain what will be sent and why, and get the user's explicit consent. Section 16 has the detailed rules.
 
+Job description analysis needs its own explicit consent before external AI is used. Section 17 has the detailed rules.
+
 If AI processing fails, never mark incomplete or unverified output as verified.
 
 AI-generated suggestions must be identifiable as suggestions.
@@ -262,8 +264,9 @@ Completed:
 - Requirements reconciliation and SRS Version 1.1 (archived).
 - Authentication requirements and SRS Version 1.2 (archived).
 - Certificate Vault requirements and SRS Version 1.3 (archived).
-- Career Profile requirements and SRS Version 1.4 (previous baseline).
-- Uploaded resume requirements and SRS Version 1.5.
+- Career Profile requirements and SRS Version 1.4 (archived).
+- Uploaded resume requirements and SRS Version 1.5 (previous baseline).
+- Job Description Analysis requirements and SRS Version 1.6.
 - Product scope and target audience definition.
 - Initial Career Vault requirements.
 - Initial Resume Studio requirements.
@@ -273,7 +276,7 @@ Completed:
 - Git remote configuration.
 
 Pending:
-- Resolve the remaining open decisions in the SRS (file types and limits; retention and backup policy; authentication link expiry, password rules and attempt limits).
+- Resolve the remaining open decisions in the SRS (file types and limits; retention and backup policy; authentication link expiry, password rules and attempt limits; job description length limits).
 - Finalize all user flows.
 - Finalize system architecture.
 - Design database schema and ER diagram.
@@ -305,7 +308,7 @@ Must – required for the MVP:
 - Dashboard page after login, with a prompt to complete the Career Profile. Never force profile completion.
 - Profile and career records, following the rules in Section 15.
 - Certificate Vault features listed in Section 9, except AI extraction.
-- Job description input and analysis, including matches and gaps against the user's saved career information.
+- Job description input and analysis, including matches and gaps against the user's saved career information. Follow the rules in Section 17.
 - Resume import, tailoring, new resume generation, AI regeneration, manual editing and saved versions.
 - Uploaded resume review and confirmation, following the rules in Section 16.
 - PDF and LaTeX export.
@@ -399,3 +402,33 @@ Not decided yet (ask the developer):
 
 - Consent for AI processing during tailoring, to be decided when that workflow is designed.
 - How to preview DOCX files, to be decided during architecture design.
+
+## 17. Job Description Analysis Rules
+
+This summarizes SRS Section 3.6, FR-10 to FR-12, FR-52 and FR-79 to FR-89.
+
+Matching and results:
+
+- Compare job requirements with all career records: skills, education, projects, experience (including internships) and achievements. Show matches separately by category.
+- Combine exact keyword matching with AI-based semantic matching. Every match must name a real career record of the user that supports it; otherwise it is not a match.
+- Show an overall percentage as an estimate, never as a guarantee or an ATS score. Required items count more than preferred ones. List requirements a profile cannot show, such as location, separately without counting them.
+- Show unsupported requirements as "not found in your profile". Suggest adding them only if the user genuinely has them, and never add them automatically. Do not give learning recommendations.
+- If the user has no career records, show the job requirements without a percentage and offer to add career information.
+- Users cannot correct individual matches in the MVP.
+
+External AI:
+
+- Explain what is sent and why, and get explicit consent once for job analysis. Let the user withdraw it at any time. Send only information necessary for the analysis, and leave out unnecessary personal and contact details. This consent is separate from the uploaded resume consent and does not cover tailoring.
+- If the user has not consented or AI is unavailable, show keyword matches only, labelled as incomplete and without a percentage.
+
+Saving, reopening and deleting:
+
+- Saving is optional and can happen before or after analysis. Require a role or title and the text; the company is optional. Warn the user before they leave unsaved results.
+- Opening a saved job description shows its previous results and their date. Never re-analyze automatically; provide a Re-analyze button. Replace the previous results only after the new analysis succeeds.
+- Keyword-only results may replace saved results only if those were also keyword-only. Never let them overwrite a full AI-assisted analysis.
+- Tell the user if the profile or the job text changed after the analysis. Mark deleted evidence as no longer available.
+- Confirm before deleting a saved job description. Keep linked applications and resume versions, and remove only their link to it.
+
+Not decided yet (ask the developer):
+
+- The text length limits (OD-16), the percentage calculation, and how much of the job summary can be shown without external AI. All are to be set during technical design.
