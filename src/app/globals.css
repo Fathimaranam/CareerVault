@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+/* Design tokens. Each one becomes a Tailwind class, for example
+   --color-brand gives bg-brand, text-brand and border-brand. */
+@theme {
+  --color-canvas: #f6f8f8;
+  --color-surface: #ffffff;
+  --color-ink: #16262b;
+  --color-ink-muted: #51646a;
+  --color-line: #d8e0e1;
+  --color-brand: #0f5c63;
+  --color-brand-soft: #e0eeee;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  /* A visible outline for people who navigate with the keyboard. */
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}
