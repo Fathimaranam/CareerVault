@@ -1,5 +1,8 @@
-// The Prisma schema describes the database tables. There are no models yet:
-// they will be added once the database design is agreed.
+// The Prisma schema describes the database tables. It covers accounts and the
+// Career Profile. Certificates, resumes, job descriptions and applications will
+// be added when those features are designed.
+//
+// @@map sets the table name in PostgreSQL.
 
 // Creates a type-safe client in src/generated/prisma (not stored in Git).
 generator client {
@@ -11,4 +14,250 @@ generator client {
 // prisma7.config.ts, and the application reads it in src/lib/prisma.ts.
 datasource db {
   provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Accounts (Better Auth)
+//
+// Better Auth reads and writes these four models. Do not rename or remove
+// their fields. Its "generateId" setting must be "uuid".
+// ---------------------------------------------------------------------------
+
+/// One person's account. Everything a user owns points back to this model.
+model User {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  /// Account name required by Better Auth. The name for resumes is
+  /// CareerProfile.fullName.
+  name          String
+  /// Login email. Better Auth saves it in lowercase. The contact email is
+  /// separate: see CareerProfile.contactEmail.
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(3)
+
+  sessions Session[]
+  accounts Account[]
+
+  careerProfile CareerProfile?
+  educations    Education[]
+  skills        Skill[]
+  projects      Project[]
+  experiences   Experience[]
+  achievements  Achievement[]
+
+  @@map("user")
+}
+
+/// One logged-in browser. Deleting the row ends the session.
+model Session {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  token     String   @unique
+  expiresAt DateTime @db.Timestamptz(3)
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  userId String @db.Uuid
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+/// One way of signing in: email and password, or Google.
+model Account {
+  id                    String    @id @default(uuid(7)) @db.Uuid
+  /// "credential" for email and password, or "google".
+  providerId            String
+  /// The user's ID at that provider.
+  accountId             String
+  /// Password hash, never the password itself. Empty for Google.
+  password              String?
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime? @db.Timestamptz(3)
+  refreshTokenExpiresAt DateTime? @db.Timestamptz(3)
+  scope                 String?
+  createdAt             DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime  @updatedAt @db.Timestamptz(3)
+
+  userId String @db.Uuid
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+  @@map("account")
+}
+
+/// Short-lived values such as password reset tokens.
+model Verification {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  identifier String
+  value      String
+  expiresAt  DateTime @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// ---------------------------------------------------------------------------
+// Career Profile (SRS Section 3.4)
+//
+// Dates: a user may know the full date, only the month or only the year. Each
+// date is stored with its precision, so a missing day or month is never shown
+// as if the user had entered it.
+//   - Start dates and single dates are stored as the first day of the period.
+//   - End dates are stored as the last day of the period.
+// Example: "June 2024" to "2025" is stored as 2024-06-01 (MONTH) to
+// 2025-12-31 (YEAR). This keeps "end is not before start" easy to check.
+// A date and its precision are either both filled in or both empty.
+// ---------------------------------------------------------------------------
+
+enum DatePrecision {
+  DAY
+  MONTH
+  YEAR
+
+  @@map("date_precision")
+}
+
+/// How a record was added. Editing keeps it; replacing the record changes it.
+enum SourceType {
+  MANUAL
+  CERTIFICATE
+  RESUME
+
+  @@map("source_type")
+}
+
+enum ExperienceSubtype {
+  INTERNSHIP
+
+  @@map("experience_subtype")
+}
+
+/// Personal and contact details. Created when the user first saves them, so a
+/// user without this row has not filled in their profile yet.
+model CareerProfile {
+  userId       String   @id @db.Uuid
+  fullName     String
+  /// Suggested from the login email at first. Changing it never affects login.
+  contactEmail String
+  phone        String?
+  location     String?
+  links        String[]
+  summary      String?
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("career_profile")
+}
+
+model Education {
+  id                 String         @id @default(uuid(7)) @db.Uuid
+  institution        String
+  qualification      String
+  fieldOfStudy       String?
+  startDate          DateTime?      @db.Date
+  startDatePrecision DatePrecision?
+  endDate            DateTime?      @db.Date
+  endDatePrecision   DatePrecision?
+  grade              String?
+  sourceType         SourceType     @default(MANUAL)
+  createdAt          DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime       @updatedAt @db.Timestamptz(3)
+
+  userId String @db.Uuid
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("education")
+}
+
+model Skill {
+  id             String     @id @default(uuid(7)) @db.Uuid
+  /// The name as the user typed it.
+  name           String
+  /// The name in lowercase without extra spaces, used to block duplicates.
+  normalizedName String
+  sourceType     SourceType @default(MANUAL)
+  createdAt      DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime   @updatedAt @db.Timestamptz(3)
+
+  userId String @db.Uuid
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, normalizedName])
+  @@map("skill")
+}
+
+model Project {
+  id                 String         @id @default(uuid(7)) @db.Uuid
+  title              String
+  description        String
+  technologies       String[]
+  link               String?
+  startDate          DateTime?      @db.Date
+  startDatePrecision DatePrecision?
+  endDate            DateTime?      @db.Date
+  endDatePrecision   DatePrecision?
+  sourceType         SourceType     @default(MANUAL)
+  createdAt          DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime       @updatedAt @db.Timestamptz(3)
+
+  userId String @db.Uuid
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("project")
+}
+
+model Experience {
+  id                 String             @id @default(uuid(7)) @db.Uuid
+  organization       String
+  role               String
+  /// INTERNSHIP, or empty for other work experience.
+  subtype            ExperienceSubtype?
+  startDate          DateTime           @db.Date
+  startDatePrecision DatePrecision
+  /// Empty while the experience is ongoing.
+  endDate            DateTime?          @db.Date
+  endDatePrecision   DatePrecision?
+  location           String?
+  description        String?
+  sourceType         SourceType         @default(MANUAL)
+  createdAt          DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime           @updatedAt @db.Timestamptz(3)
+
+  userId String @db.Uuid
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("experience")
+}
+
+model Achievement {
+  id            String         @id @default(uuid(7)) @db.Uuid
+  title         String
+  issuer        String?
+  date          DateTime?      @db.Date
+  datePrecision DatePrecision?
+  description   String?
+  sourceType    SourceType     @default(MANUAL)
+  createdAt     DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime       @updatedAt @db.Timestamptz(3)
+
+  userId String @db.Uuid
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("achievement")
 }

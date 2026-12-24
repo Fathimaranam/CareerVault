@@ -3,7 +3,12 @@ AI-powered career management and resume optimization platform
 
 ## Status
 
-Phase 1: project foundation. The app has a layout, navigation and placeholder pages. The database connection is set up, but there are no tables yet. Login and AI features are not built yet.
+In development. Done so far:
+
+- Project foundation: layout, navigation and placeholder pages.
+- Database: the Prisma schema for accounts and the Career Profile is created and applied to the Neon `dev` branch.
+
+Still under development: login and all core features, including the Career Vault, Resume Studio, Job Description Analyzer and Application Tracker. Their pages are placeholders.
 
 ## Run the app
 
@@ -41,9 +46,9 @@ The pages run without any settings. To use the database, copy `.env.example` to 
 | PostgreSQL (hosted by Neon) | |
 | Prisma ORM | 7.10.1 |
 
-Prisma is kept on version 7 because the Auth.js adapter for Prisma needs Prisma Client, which version 8 no longer has.
+Prisma is kept on version 7 because Better Auth does not support version 8 yet.
 
-Authentication, file storage, AI and other services are not confirmed yet.
+Better Auth is the approved login library. It is not installed yet. File storage, AI and other services are not confirmed yet.
 
 ## Folder structure
 

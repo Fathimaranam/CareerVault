@@ -67,16 +67,19 @@ If implementation requires changing an established requirement, explain the reas
 
 Do not assume an answer to anything listed under Open Decisions in the SRS. Ask the developer.
 
-## 4. Proposed Technology Stack
+## 4. Technology Stack
 
-The currently proposed stack is:
+Approved:
 
-- Frontend: Next.js
+- Frontend: Next.js (App Router)
 - Programming language: TypeScript
 - Styling: Tailwind CSS
-- Database: PostgreSQL
-- ORM: Prisma
-- Authentication: Auth.js
+- Database: PostgreSQL, hosted by Neon
+- ORM: Prisma 7 (Better Auth does not support Prisma 8 yet)
+- Authentication: Better Auth (approved, not installed yet)
+
+Proposed, not yet approved:
+
 - File storage: Cloudinary or S3-compatible storage
 - AI integration: Claude API
 - Deployment: Vercel
@@ -88,9 +91,7 @@ Not yet proposed, to be decided during architecture design:
 - ZIP file creation
 - Email delivery (verification and password-reset emails)
 
-These choices are proposed, not automatically approved implementation decisions.
-
-Discuss and finalize the technical architecture before introducing the relevant dependencies. Record the confirmed choices and versions in README.md.
+Do not treat a proposed choice as approved. Discuss and confirm it with the developer before introducing the relevant dependencies. Record the confirmed choices and versions in README.md.
 
 ## 5. Feature Development Workflow
 
@@ -257,7 +258,7 @@ Avoid overwhelming the developer with large amounts of code.
 
 ## 12. Current Development Status
 
-The project is currently in the system design and development-environment setup phase.
+The project is in the implementation phase. The foundation and the first part of the database are done. Authentication is next.
 
 Completed:
 - Initial SRS Version 1.0 (archived).
@@ -274,27 +275,36 @@ Completed:
 - Claude Code extension installation.
 - Local repository cloning.
 - Git remote configuration.
+- Next.js application foundation: layout, navigation and placeholder pages.
+- Prisma and Neon PostgreSQL setup.
+- Database schema and first migration for accounts and the Career Profile, applied to the Neon dev branch only.
 
 Pending:
 - Resolve the remaining open decisions in the SRS (file types and limits; retention and backup policy; authentication link expiry, password rules and attempt limits; job description length limits).
-- Finalize all user flows.
-- Finalize system architecture.
-- Design database schema and ER diagram.
+- Implement authentication with Better Auth.
+- Implement the core features: Career Profile, Certificate Vault, Resume Studio, Job Description Analyzer and Application Tracker.
+- Extend the database schema for certificates, resumes, job descriptions and applications as each feature is built.
+- Finalize the remaining user flows (resume tailoring, generation, versions and export; application tracking).
+- Finalize system architecture and create the ER diagram.
 - Finalize API requirements.
 - Create UI/UX wireframes.
-- Initialize the application.
 
 ## 13. Important Restrictions
 
-Until the developer explicitly approves moving into implementation:
+The developer has approved moving into implementation. Installing packages and writing code for approved features is allowed, within these limits:
 
-- Do not initialize the Next.js application.
-- Do not install dependencies.
-- Do not generate application components.
-- Do not modify the database or project architecture.
-- Do not create large amounts of application code.
+- Implement only features the developer has approved, one at a time (Sections 2 and 5).
+- Explain the purpose of a new dependency before installing it.
+- Do not change the project architecture or an approved technology without the developer's approval.
+- Do not create large amounts of application code at once.
 
-First help establish the documentation and design foundation.
+Database:
+
+- Never edit a migration that has been applied. Make every later change in a new migration.
+- Show the developer a new migration's SQL and get approval before applying it.
+- Apply migrations to the Neon dev branch first. Confirm which branch the connection settings point to before applying anything.
+- Do not touch the production database without the developer's explicit approval.
+- Do not run prisma migrate reset or prisma db push against Neon, or delete existing data, without the developer's explicit approval.
 
 The overall objective is to build a complete, maintainable and deployable product while ensuring the developer understands the engineering decisions and implementation.
 
