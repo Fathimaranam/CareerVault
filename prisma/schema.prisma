@@ -1,0 +1,14 @@
+// The Prisma schema describes the database tables. There are no models yet:
+// they will be added once the database design is agreed.
+
+// Creates a type-safe client in src/generated/prisma (not stored in Git).
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+// The connection address is not written here. Prisma commands read it from
+// prisma7.config.ts, and the application reads it in src/lib/prisma.ts.
+datasource db {
+  provider = "postgresql"
+}

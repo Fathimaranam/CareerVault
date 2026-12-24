@@ -3,7 +3,7 @@ AI-powered career management and resume optimization platform
 
 ## Status
 
-Phase 1: project foundation. The app has a layout, navigation and placeholder pages. Login, the database and AI features are not built yet.
+Phase 1: project foundation. The app has a layout, navigation and placeholder pages. The database connection is set up, but there are no tables yet. Login and AI features are not built yet.
 
 ## Run the app
 
@@ -16,7 +16,7 @@ npm run dev
 
 Then open http://localhost:3000. Press Ctrl+C in the terminal to stop the app.
 
-No environment variables are needed yet. When they are, copy `.env.example` to `.env.local` and put the real values there. Never commit `.env.local`.
+The pages run without any settings. To use the database, copy `.env.example` to `.env.local`, put your two Neon connection strings there and run `npm run db:check`. Never commit `.env.local`.
 
 ## Commands
 
@@ -26,6 +26,8 @@ No environment variables are needed yet. When they are, copy `.env.example` to `
 | `npm run lint` | Checks the code for common mistakes. |
 | `npm run build` | Checks types and creates the production version. |
 | `npm start` | Runs the production version after a build. |
+| `npm run db:check` | Checks both database connections. |
+| `npx prisma generate` | Recreates Prisma Client after a schema change. Also runs after `npm install`. |
 
 ## Confirmed technology
 
@@ -36,8 +38,12 @@ No environment variables are needed yet. When they are, copy `.env.example` to `
 | TypeScript | 5.9.3 |
 | Tailwind CSS | 4.3.3 |
 | ESLint | 10.17.0 |
+| PostgreSQL (hosted by Neon) | |
+| Prisma ORM | 7.10.1 |
 
-The database, authentication, file storage, AI and other services are not confirmed yet.
+Prisma is kept on version 7 because the Auth.js adapter for Prisma needs Prisma Client, which version 8 no longer has.
+
+Authentication, file storage, AI and other services are not confirmed yet.
 
 ## Folder structure
 
@@ -46,4 +52,7 @@ The database, authentication, file storage, AI and other services are not confir
 | `src/app/` | Pages and layouts. Folder names become URLs. |
 | `src/components/` | Reusable interface parts. |
 | `src/config/` | Shared settings, such as the navigation list. |
+| `src/lib/` | Shared server code, such as the database client. |
+| `prisma/` | Database schema. |
+| `scripts/` | Command-line helpers. |
 | `docs/` | Requirements and design documents. |
