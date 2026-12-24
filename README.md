@@ -41,9 +41,9 @@ The pages run without any settings. To use the database, copy `.env.example` to 
 | PostgreSQL (hosted by Neon) | |
 | Prisma ORM | 7.10.1 |
 
-Prisma is kept on version 7 because the Auth.js adapter for Prisma needs Prisma Client, which version 8 no longer has.
+Prisma is kept on version 7 because Better Auth does not support version 8 yet.
 
-Authentication, file storage, AI and other services are not confirmed yet.
+Better Auth is the approved login library. It is not installed yet. File storage, AI and other services are not confirmed yet.
 
 ## Folder structure
 
