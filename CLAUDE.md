@@ -58,6 +58,7 @@ Important documents will be maintained under:
 - docs/architecture/
 - docs/database/
 - docs/development-log/
+- docs/Testing/ (test cases with results, and technical challenges; update both when a feature is finished)
 
 SRS Version 1.6 (docs/SRS/CareerVault_SRS_v1.6.md) is the current requirements baseline. It holds the full requirements, acceptance criteria and open decisions. This file only summarizes it; if the two disagree, follow the SRS and report the difference.
 
@@ -76,20 +77,20 @@ Approved:
 - Styling: Tailwind CSS
 - Database: PostgreSQL, hosted by Neon
 - ORM: Prisma 7 (Better Auth does not support Prisma 8 yet)
-- Authentication: Better Auth (approved, not installed yet)
+- Authentication: Better Auth (built; Google sign-in pending)
+- Email delivery: Resend, called through its HTTP API
+- File storage: private S3-compatible storage behind a provider-independent interface, starting with Backblaze B2 (built). B2 keeps old file versions, so always delete files through this interface, which removes every version
+- ZIP file creation: our own code in src/lib/zip.ts, without a dependency (built)
+- AI integration: Claude API, for future AI features
 
 Proposed, not yet approved:
 
-- File storage: Cloudinary or S3-compatible storage
-- AI integration: Claude API
 - Deployment: Vercel
 
 Not yet proposed, to be decided during architecture design:
 
 - OCR and document parsing
 - PDF generation
-- ZIP file creation
-- Email delivery (verification and password-reset emails)
 
 Do not treat a proposed choice as approved. Discuss and confirm it with the developer before introducing the relevant dependencies. Record the confirmed choices and versions in README.md.
 
@@ -199,9 +200,11 @@ Collection rules:
 
 Upload, deletion and ZIP rules:
 
+- Accept PDF, JPG, JPEG and PNG files up to 4 MB each. Check the type and size on the server and never trust the MIME type sent by the browser. The limits are set in src/config/certificate-files.ts.
 - Detect exact duplicate files with SHA-256, only among the same user's certificates. Warn the user and let them continue or cancel; never reject automatically.
 - Ask for confirmation before deleting a certificate or collection.
 - Deleting a certificate must not delete details already confirmed in the Career Profile. Explain this before deletion.
+- One ZIP holds at most 100 files and 100 MB. This limit is set in the same file.
 - Never deliver an incomplete ZIP. Give files that share a name unique names inside the ZIP without changing the originals.
 
 These features must work without AI extraction.
@@ -258,7 +261,7 @@ Avoid overwhelming the developer with large amounts of code.
 
 ## 12. Current Development Status
 
-The project is in the implementation phase. The foundation and the first part of the database are done. Authentication is next.
+The project is in the implementation phase. The foundation, authentication (except Google sign-in) and the Certificate Vault (except AI extraction) are built. The developer chooses the next feature.
 
 Completed:
 - Initial SRS Version 1.0 (archived).
@@ -278,12 +281,16 @@ Completed:
 - Next.js application foundation: layout, navigation and placeholder pages.
 - Prisma and Neon PostgreSQL setup.
 - Database schema and first migration for accounts and the Career Profile, applied to the Neon dev branch only.
+- Authentication with Better Auth, except Google sign-in: login pages, protected routes, sessions and logout.
+- Certificate Vault tables, applied to the Neon dev branch only.
+- Private file storage on Backblaze B2.
+- Certificate Vault: upload, list, search, filters, preview, download, editing details, deletion, collections and ZIP download.
 
 Pending:
-- Resolve the remaining open decisions in the SRS (file types and limits; retention and backup policy; authentication link expiry, password rules and attempt limits; job description length limits).
-- Implement authentication with Better Auth.
-- Implement the core features: Career Profile, Certificate Vault, Resume Studio, Job Description Analyzer and Application Tracker.
-- Extend the database schema for certificates, resumes, job descriptions and applications as each feature is built.
+- Resolve the remaining open decisions in the SRS (resume file types and limits; retention and backup policy; authentication link expiry, password rules and attempt limits; job description length limits).
+- Add Google sign-in.
+- Implement the core features: Career Profile, Resume Studio, Job Description Analyzer and Application Tracker.
+- Extend the database schema for resumes, job descriptions and applications as each feature is built.
 - Finalize the remaining user flows (resume tailoring, generation, versions and export; application tracking).
 - Finalize system architecture and create the ER diagram.
 - Finalize API requirements.

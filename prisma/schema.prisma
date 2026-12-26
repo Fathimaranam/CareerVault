@@ -1,6 +1,6 @@
-// The Prisma schema describes the database tables. It covers accounts and the
-// Career Profile. Certificates, resumes, job descriptions and applications will
-// be added when those features are designed.
+// The Prisma schema describes the database tables. It covers accounts, the
+// Career Profile and the Certificate Vault. Resumes, job descriptions and
+// applications will be added when those features are designed.
 //
 // @@map sets the table name in PostgreSQL.
 
@@ -19,7 +19,7 @@ datasource db {
 // ---------------------------------------------------------------------------
 // Accounts (Better Auth)
 //
-// Better Auth reads and writes these four models. Do not rename or remove
+// Better Auth reads and writes these five models. Do not rename or remove
 // their fields. Its "generateId" setting must be "uuid".
 // ---------------------------------------------------------------------------
 
@@ -46,6 +46,9 @@ model User {
   projects      Project[]
   experiences   Experience[]
   achievements  Achievement[]
+
+  certificates           Certificate[]
+  certificateCollections CertificateCollection[]
 
   @@map("user")
 }
@@ -104,6 +107,21 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+/// Counts recent attempts, such as logins, so that repeated ones can be
+/// refused. Rows are temporary and do not belong to a user.
+model RateLimit {
+  id          String @id @default(uuid(7)) @db.Uuid
+  /// What is being counted, for example an IP address and an action. Never
+  /// contains a readable email address.
+  key         String @unique
+  count       Int
+  /// Start of the current counting period, in milliseconds since 1 January
+  /// 1970. Better Auth chose the name; src/lib/auth-rate-limit.ts sets it.
+  lastRequest BigInt
+
+  @@map("rateLimit")
 }
 
 // ---------------------------------------------------------------------------
@@ -260,4 +278,101 @@ model Achievement {
 
   @@index([userId])
   @@map("achievement")
+}
+
+// ---------------------------------------------------------------------------
+// Certificate Vault (SRS Section 3.2)
+//
+// The files themselves are kept in private object storage. The database holds
+// the details the user enters and the key needed to find each file.
+// ---------------------------------------------------------------------------
+
+enum CertificateCategory {
+  COURSE
+  WORKSHOP
+  INTERNSHIP
+  COMPETITION
+  ACHIEVEMENT
+  CONFERENCE
+  VOLUNTEERING
+  OTHER
+
+  @@map("certificate_category")
+}
+
+model Certificate {
+  id                 String              @id @default(uuid(7)) @db.Uuid
+  title              String
+  category           CertificateCategory
+  issuer             String?
+  /// Stored as the first day of its period, like the dates above.
+  issueDate          DateTime?           @db.Date
+  issueDatePrecision DatePrecision?
+  /// The calendar year in which the academic year starts: 2024 means 2024-25.
+  academicYear       Int?                @db.SmallInt
+  /// 1 to 8. Does not need an academic year.
+  semester           Int?                @db.SmallInt
+
+  // The uploaded file. These values describe the original and never change.
+  /// The file's name on the user's device. For display and downloads only.
+  originalFileName String
+  mimeType         String
+  sizeBytes        Int
+  /// Fingerprint of the file's contents: 64 lowercase hexadecimal characters.
+  /// Not unique, because the user may decide to keep an exact copy (FR-51).
+  sha256           String
+  /// Where the file is in private storage. Not a web address. It reaches the
+  /// browser only inside a signed address that soon stops working.
+  storageKey       String @unique
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  userId      String                 @db.Uuid
+  user        User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  memberships CollectionMembership[]
+
+  // Lets CollectionMembership check the owner.
+  @@unique([id, userId])
+  // Finds exact copies among one user's files, and all certificates of a user.
+  @@index([userId, sha256])
+  @@map("certificate")
+}
+
+/// A named group of certificates. Points to them and holds no copies.
+model CertificateCollection {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  /// The name as the user typed it.
+  name           String
+  /// The result of normalizeName(name), used to block duplicates (FR-48).
+  normalizedName String
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @db.Timestamptz(3)
+
+  userId      String                 @db.Uuid
+  user        User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  memberships CollectionMembership[]
+
+  @@unique([userId, normalizedName])
+  // Lets CollectionMembership check the owner.
+  @@unique([id, userId])
+  @@map("certificate_collection")
+}
+
+/// Puts one certificate into one collection. Deleting either side deletes this
+/// row and nothing else.
+model CollectionMembership {
+  collectionId  String   @db.Uuid
+  certificateId String   @db.Uuid
+  /// The owner of both sides. Each relation below includes it, so the database
+  /// refuses to connect one user's certificate to another user's collection.
+  userId        String   @db.Uuid
+  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+
+  collection  CertificateCollection @relation(fields: [collectionId, userId], references: [id, userId], onDelete: Cascade)
+  certificate Certificate           @relation(fields: [certificateId, userId], references: [id, userId], onDelete: Cascade)
+
+  @@id([collectionId, certificateId])
+  @@index([certificateId])
+  @@map("collection_membership")
 }

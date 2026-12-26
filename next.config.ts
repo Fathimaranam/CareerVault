@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
 
-  // There is no landing or login page yet, so "/" goes to the dashboard.
+  // There is no landing page yet, so "/" goes to the dashboard.
   // Temporary (not permanent), so browsers do not remember it forever.
   async redirects() {
     return [{ source: "/", destination: "/dashboard", permanent: false }];

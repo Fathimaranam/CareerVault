@@ -10,12 +10,14 @@ export function AppShell({ children }: Readonly<{ children: React.ReactNode }>) 
         Skip to main content
       </a>
       <MainNavigation />
+      {/* Pages may use the full workspace width. A page that is mostly text
+          narrows itself with max-w-reading. */}
       <main
         id="main-content"
         tabIndex={-1}
-        className="min-w-0 flex-1 px-5 py-8 focus:outline-none md:px-10 md:py-10"
+        className="min-w-0 flex-1 px-5 pt-8 pb-20 focus:outline-none md:px-10 md:pt-14 lg:px-16"
       >
-        <div className="mx-auto max-w-5xl">{children}</div>
+        <div className="max-w-workspace">{children}</div>
       </main>
     </div>
   );

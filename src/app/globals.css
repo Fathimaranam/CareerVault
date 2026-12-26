@@ -1,15 +1,73 @@
 @import "tailwindcss";
 
-/* Design tokens. Each one becomes a Tailwind class, for example
-   --color-brand gives bg-brand, text-brand and border-brand. */
+/* Design tokens: the only place where colours, fonts and widths are chosen.
+   Each one becomes Tailwind classes. For example, --color-brand gives bg-brand,
+   text-brand and border-brand. */
 @theme {
-  --color-canvas: #f6f8f8;
-  --color-surface: #ffffff;
-  --color-ink: #16262b;
-  --color-ink-muted: #51646a;
-  --color-line: #d8e0e1;
-  --color-brand: #0f5c63;
-  --color-brand-soft: #e0eeee;
+  /* Removes Tailwind's own colours, so that only the ones below exist. */
+  --color-*: initial;
+
+  /* Paper */
+  --color-canvas: #faf7f0; /* the page */
+  --color-surface: #fffdf8; /* inputs, dialogs and document previews */
+  --color-sunken: #f1ece0; /* a row under the pointer, quiet areas */
+
+  /* Ink */
+  --color-ink: #2a211b;
+  --color-ink-muted: #665a50;
+
+  /* Lines. "line" is too faint for the edge of an input: use "field" there. */
+  --color-line: #e2dacb;
+  --color-field: #8f8375;
+
+  /* Sage: actions, links and the current page. The soft one marks information
+     that is confirmed or supported by the user's records. */
+  --color-brand: #4b6350;
+  --color-brand-strong: #3a4f3f;
+  --color-brand-soft: #dce8d5;
+
+  /* Brown: suggestions and information that is not confirmed yet. */
+  --color-accent: #8a5a3c;
+  --color-accent-soft: #f0e2d3;
+
+  /* Brick: errors and deletion. */
+  --color-danger: #a23b2a;
+  --color-danger-soft: #f8e4dd;
+
+  /* Serif sizes. All other text uses Tailwind's text-base and text-sm. */
+  --text-title: clamp(2rem, 1.55rem + 1.8vw, 2.75rem);
+  --text-title--line-height: 1.12;
+  --text-title--letter-spacing: -0.015em;
+  --text-section: 1.5rem;
+  --text-section--line-height: 1.25;
+  --text-record: 1.1875rem;
+  --text-record--line-height: 1.35;
+
+  /* Content widths, chosen by purpose: max-w-form, max-w-reading and
+     max-w-workspace. */
+  --container-form: 26rem;
+  --container-reading: 42rem;
+  --container-workspace: 80rem;
+}
+
+/* The font files are loaded in layout.tsx, which sets these two variables. */
+@theme inline {
+  --font-sans: var(--font-hanken-grotesk), system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), Georgia, serif;
+}
+
+/* Crayon colours for the illustrations. They are outside @theme on purpose, so
+   that no text or background class exists for them: the two soft shades are too
+   light for text. */
+:root {
+  --wax-sage: var(--color-brand);
+  --wax-sage-dark: var(--color-brand-strong);
+  --wax-sage-soft: #8fa68e;
+  --wax-clay: #c9a384;
+  --wax-brown: var(--color-accent);
+  --wax-cream: var(--color-accent-soft);
+  --wax-paper: var(--color-surface);
+  --wax-ink: var(--color-ink);
 }
 
 @layer base {
@@ -18,9 +76,31 @@
     color: var(--color-ink);
   }
 
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
   /* A visible outline for people who navigate with the keyboard. */
   :focus-visible {
     outline: 2px solid var(--color-brand);
-    outline-offset: 2px;
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background-color: var(--color-brand-soft);
+  }
+
+  /* For people who ask their device to reduce movement. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
